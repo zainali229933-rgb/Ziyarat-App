@@ -8,22 +8,41 @@
     <style>
         :root {
             --bg-color: #f8f5ef;
-            --card-bg: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.88);
             --text-color: #2c241b;
             --primary-color: #16423c;
             --gold-color: #c9a227;
-            --border-color: #e5dccb;
+            --border-color: rgba(201, 162, 39, 0.4);
+            --overlay-color: rgba(248, 245, 239, 0.45);
         }
         body.dark-mode {
             --bg-color: #121212;
-            --card-bg: #1e1e1e;
+            --card-bg: rgba(22, 22, 22, 0.88);
             --text-color: #e8e4dc;
             --primary-color: #1f5c54;
             --gold-color: #d4af37;
-            --border-color: #333333;
+            --border-color: rgba(212, 175, 55, 0.35);
+            --overlay-color: rgba(12, 12, 12, 0.72);
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body { font-family: 'Tajawal', sans-serif; background-color: var(--bg-color); color: var(--text-color); transition: background-color 0.3s, color 0.3s; min-height: 100vh; }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(var(--overlay-color), var(--overlay-color)), url('images/bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            z-index: -1;
+        }
         #splash-screen {
             position: fixed; inset: 0;
             background-image: url('images/cover.jpg');
@@ -40,14 +59,15 @@
         }
         .start-btn:active { transform: scale(0.95); }
         header {
-            background-color: var(--primary-color); color: #fff; padding: 16px;
+            background-color: rgba(22, 66, 60, 0.94); color: #fff; padding: 16px;
             display: flex; align-items: center; justify-content: space-between;
             position: sticky; top: 0; z-index: 100;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.15); border-bottom: 2px solid var(--gold-color);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); border-bottom: 2px solid var(--gold-color);
         }
         header h1 { font-family: 'Amiri', serif; font-size: 1.35rem; font-weight: 700; margin: 0 auto; }
         .icon-btn {
-            background: rgba(255,255,255,0.15); border: none; color: #fff;
+            background: rgba(255,255,255,0.18); border: none; color: #fff;
             width: 38px; height: 38px; border-radius: 10px; font-size: 1.1rem;
             cursor: pointer; display: flex; align-items: center; justify-content: center;
         }
@@ -59,16 +79,18 @@
             background-color: var(--card-bg); border: 1px solid var(--border-color);
             border-right: 5px solid var(--gold-color); border-radius: 14px;
             padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.04); cursor: pointer; transition: transform 0.15s;
+            backdrop-filter: blur(8px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.15s;
         }
         .menu-card:active { transform: scale(0.98); }
         .menu-card h2 { font-size: 1.15rem; color: var(--text-color); margin-bottom: 4px; }
-        .menu-card p { font-size: 0.85rem; color: #7a7060; }
-        body.dark-mode .menu-card p { color: #a0a0a0; }
+        .menu-card p { font-size: 0.85rem; color: #5c5346; }
+        body.dark-mode .menu-card p { color: #b5b5b5; }
         .menu-icon { font-size: 1.8rem; margin-left: 14px; }
         .reader-controls {
             display: flex; justify-content: center; gap: 12px; margin-bottom: 16px;
             background: var(--card-bg); padding: 10px; border-radius: 12px; border: 1px solid var(--border-color);
+            backdrop-filter: blur(8px);
         }
         .reader-controls button {
             background-color: var(--primary-color); color: #fff; border: none;
@@ -77,25 +99,36 @@
         .text-content {
             background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px;
             padding: 22px 18px; font-family: 'Amiri', serif; font-size: 24px; line-height: 2.2;
-            text-align: justify; box-shadow: 0 3px 12px rgba(0,0,0,0.04); white-space: pre-line;
+            text-align: justify; backdrop-filter: blur(8px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1); white-space: pre-line;
         }
-        .text-title { font-family: 'Amiri', serif; font-size: 1.5rem; color: var(--gold-color); text-align: center; margin-bottom: 12px; font-weight: 700; }
+        .text-title {
+            font-family: 'Amiri', serif; font-size: 1.55rem; color: #fff;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+            text-align: center; margin-bottom: 12px; font-weight: 700;
+        }
         .tasbih-container { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; margin-top: 15px; }
         .dhikr-selector { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 24px; }
-        .dhikr-btn { background: var(--card-bg); color: var(--text-color); border: 1px solid var(--gold-color); padding: 8px 14px; border-radius: 20px; font-family: 'Tajawal', sans-serif; font-size: 0.9rem; cursor: pointer; }
+        .dhikr-btn { background: var(--card-bg); color: var(--text-color); border: 1px solid var(--gold-color); padding: 8px 14px; border-radius: 20px; font-family: 'Tajawal', sans-serif; font-size: 0.9rem; cursor: pointer; backdrop-filter: blur(6px); }
         .dhikr-btn.active { background: var(--gold-color); color: #fff; font-weight: 700; }
         .tasbih-circle {
             width: 220px; height: 220px; border-radius: 50%;
-            background: radial-gradient(circle, var(--primary-color) 0%, #0d2b27 100%);
+            background: radial-gradient(circle, rgba(22,66,60,0.92) 0%, rgba(13,43,39,0.95) 100%);
             border: 6px solid var(--gold-color); display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.25); cursor: pointer; user-select: none; transition: transform 0.1s;
+            color: #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.35); cursor: pointer; user-select: none; transition: transform 0.1s;
         }
         .tasbih-circle:active { transform: scale(0.94); }
         .tasbih-count { font-size: 4rem; font-weight: 700; line-height: 1; }
         .tasbih-target { font-size: 1rem; color: #f5e6b3; margin-top: 8px; }
-        .reset-btn { margin-top: 28px; background: #8b2635; color: #fff; border: none; padding: 10px 28px; border-radius: 25px; font-family: 'Tajawal', sans-serif; font-size: 1rem; cursor: pointer; }
-        nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background-color: var(--card-bg); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 10px 0; z-index: 90; }
-        .nav-item { background: none; border: none; color: #7a7060; font-family: 'Tajawal', sans-serif; font-size: 0.85rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+        .reset-btn { margin-top: 28px; background: #8b2635; color: #fff; border: none; padding: 10px 28px; border-radius: 25px; font-family: 'Tajawal', sans-serif; font-size: 1rem; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+        nav.bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background-color: var(--card-bg); border-top: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+            display: flex; justify-content: space-around; padding: 10px 0; z-index: 90;
+        }
+        .nav-item { background: none; border: none; color: #5c5346; font-family: 'Tajawal', sans-serif; font-size: 0.85rem; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+        body.dark-mode .nav-item { color: #b0b0b0; }
         .nav-item.active { color: var(--primary-color); font-weight: 700; }
         body.dark-mode .nav-item.active { color: var(--gold-color); }
     </style>
@@ -172,15 +205,21 @@
 
     <script src="data.js"></script>
     <script>
-        let currentPageHistory = ['home-page'];
         let currentCategory = '';
         let currentFontSize = 24;
         let tasbihCount = 0;
         let currentDhikr = 'الله أكبر';
         let currentTarget = 34;
 
-        function enterApp() { document.getElementById('splash-screen').classList.add('hidden'); }
-        function switchPage(pageId, title) {
+        // تهيئة سجل الرجوع داخل الهاتف
+        history.replaceState({ page: 'home-page', cat: '' }, '', '#home');
+
+        function enterApp() {
+            document.getElementById('splash-screen').classList.add('hidden');
+            history.pushState({ page: 'home-page', cat: '' }, '', '#home');
+        }
+
+        function renderPage(pageId, title, cat) {
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
             document.getElementById('header-title').innerText = title;
@@ -188,13 +227,23 @@
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             if (pageId === 'home-page') document.getElementById('nav-home').classList.add('active');
             else if (pageId === 'tasbih-page') document.getElementById('nav-tasbih').classList.add('active');
-            else if (currentCategory === 'ziyarat') document.getElementById('nav-ziyarat').classList.add('active');
-            else if (currentCategory === 'dua') document.getElementById('nav-dua').classList.add('active');
-            if (currentPageHistory[currentPageHistory.length - 1] !== pageId) currentPageHistory.push(pageId);
+            else if (cat === 'ziyarat') document.getElementById('nav-ziyarat').classList.add('active');
+            else if (cat === 'dua') document.getElementById('nav-dua').classList.add('active');
             window.scrollTo(0, 0);
         }
-        function goHome() { currentCategory = ''; currentPageHistory = ['home-page']; switchPage('home-page', 'أدعية وزيارات أهل البيت'); }
-        function openCategory(cat) {
+
+        function switchPage(pageId, title) {
+            history.pushState({ page: pageId, title: title, cat: currentCategory }, '', '#' + pageId);
+            renderPage(pageId, title, currentCategory);
+        }
+
+        function goHome() {
+            currentCategory = '';
+            history.pushState({ page: 'home-page', cat: '' }, '', '#home');
+            renderPage('home-page', 'أدعية وزيارات أهل البيت', '');
+        }
+
+        function buildCategoryList(cat) {
             currentCategory = cat;
             const listEl = document.getElementById('items-list');
             listEl.innerHTML = '';
@@ -205,24 +254,47 @@
                 card.innerHTML = `<div><h2>${item.title}</h2><p>${item.subtitle}</p></div><span>&#8249;</span>`;
                 listEl.appendChild(card);
             });
-            switchPage('list-page', cat === 'ziyarat' ? 'الزيارات المباركة' : 'الأدعية المأثورة');
         }
+
+        function openCategory(cat) {
+            buildCategoryList(cat);
+            const title = cat === 'ziyarat' ? 'الزيارات المباركة' : 'الأدعية المأثورة';
+            history.pushState({ page: 'list-page', cat: cat, title: title }, '', '#' + cat);
+            renderPage('list-page', title, cat);
+        }
+
         function openReader(cat, index) {
             const item = contentData[cat][index];
             document.getElementById('reader-title').innerText = item.title;
             document.getElementById('reader-body').innerText = item.text;
             document.getElementById('reader-body').style.fontSize = currentFontSize + 'px';
-            switchPage('reader-page', item.title);
+            history.pushState({ page: 'reader-page', cat: cat, index: index, title: item.title }, '', '#read-' + cat + '-' + index);
+            renderPage('reader-page', item.title, cat);
         }
+
         function goBack() {
-            if (currentPageHistory.length > 1) {
-                currentPageHistory.pop();
-                const prevPage = currentPageHistory[currentPageHistory.length - 1];
-                if (prevPage === 'home-page') goHome();
-                else if (prevPage === 'list-page') openCategory(currentCategory);
-                else switchPage(prevPage, 'أدعية وزيارات أهل البيت');
-            } else goHome();
+            history.back();
         }
+
+        // التحكم بزر الرجوع الحقيقي في الهاتف
+        window.addEventListener('popstate', (event) => {
+            const state = event.state;
+            if (!state || state.page === 'home-page') {
+                currentCategory = '';
+                renderPage('home-page', 'أدعية وزيارات أهل البيت', '');
+            } else if (state.page === 'list-page') {
+                buildCategoryList(state.cat);
+                renderPage('list-page', state.title, state.cat);
+            } else if (state.page === 'reader-page') {
+                const item = contentData[state.cat][state.index];
+                document.getElementById('reader-title').innerText = item.title;
+                document.getElementById('reader-body').innerText = item.text;
+                renderPage('reader-page', item.title, state.cat);
+            } else {
+                renderPage(state.page, state.title || 'أدعية وزيارات أهل البيت', state.cat || '');
+            }
+        });
+
         function changeFontSize(delta) {
             currentFontSize = Math.max(16, Math.min(40, currentFontSize + delta));
             document.getElementById('reader-body').style.fontSize = currentFontSize + 'px';
