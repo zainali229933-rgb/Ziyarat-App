@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>أدعية وزيارات أهل البيت عليهم السلام</title>
+    <!-- خط أميري الإسلامي للقراءة المريحة -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f8f5ef;
+            --card-bg: #ffffff;
+            --text-color: #2c241b;
+            --primary-color: #16423c;
+            --gold-color: #c9a227;
+            --border-color: #e5dccb;
+        }
+
+        body.dark-mode {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #e8e4dc;
+            --primary-color: #1f5c54;
+            --gold-color: #d4af37;
+            --border-color: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s, color 0.3s;
+            min-height: 100vh;
+        }
+
+        /* شاشة البداية بالصورة */
+        #splash-screen {
+            position: fixed;
+            inset: 0;
+            background-image: url('images/cover.jpg');
+            background-size: cover;
+            background-position: center;
+            background-color: #16423c;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 12vh;
+            z-index: 1000;
+            transition: opacity 0.5s ease, visibility 0.5s;
+        }
+
+        #splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, rgba(201, 162, 39, 0.92), rgba(163, 128, 22, 0.95));
+            color: #fff;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding: 14px 60px;
+            border: 2px solid #f5e6b3;
+            border-radius: 50px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .start-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* الشريط العلوي */
+        header {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            border-bottom: 2px solid var(--gold-color);
+        }
+
+        header h1 {
+            font-family: 'Amiri', serif;
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 0 auto;
+        }
+
+        .icon-btn {
+            background: rgba(255,255,255,0.15);
+            border: none;
+            color: #fff;
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* الصفحات */
+        .page {
+            display: none;
+            padding: 18px 16px 80px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* شبكة القائمة الرئيسية */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .menu-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-right: 5px solid var(--gold-color);
+            border-radius: 14px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .menu-card:active {
+            transform: scale(0.98);
+        }
+
+        .menu-card h2 {
+            font-size: 1.15rem;
+            color: var(--text-color);
+            margin-bottom: 4px;
+        }
+
+        .menu-card p {
+            font-size: 0.85rem;
+            color: #7a7060;
+        }
+
+        body.dark-mode .menu-card p {
+            color: #a0a0a0;
+        }
+
+        .menu-icon {
+            font-size: 1.8rem;
+            margin-left: 14px;
+        }
+
+        /* صفحة القراءة */
+        .reader-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            background: var(--card-bg);
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .reader-controls button {
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+
+        .text-content {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 22px 18px;
+            font-family: 'Amiri', serif;
+            font-size: 24px;
+            line-height: 2.1;
+            text-align: justify;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.04);
+            white-space: pre-line;
+        }
+
+        .text-title {
+            font-family: 'Amiri', serif;
+            font-size: 1.5rem;
+            color: var(--gold-color);
+            text-align: center;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+
+        /* السبحة الإلكترونية */
+        .tasbih-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .dhikr-selector {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 24px;
+        }
+
+        .dhikr-btn {
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--gold-color);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .dhikr-btn.active {
+            background: var(--gold-color);
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .tasbih-circle {
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-color) 0%, #0d2b27 100%);
+            border: 6px solid var(--gold-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+        }
+
+        .tasbih-circle:active {
+            transform: scale(0.94);
+        }
+
+        .tasbih-count {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .tasbih-target {
+            font-size: 1rem;
+            color: #f5e6b3;
+            margin-top: 8px;
+        }
+
+        .reset-btn {
+            margin-top: 28px;
+            background: #8b2635;
+            color: #fff;
+            border: none;
+            padding: 10px 28px;
+            border-radius: 25px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* شريط التنقل السفلي */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background-color: var(--card-bg);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 90;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: #7a7060;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        body.dark-mode .nav-item.active {
+            color: var(--gold-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- شاشة البداية -->
+    <div id="splash-screen">
+        <button class="start-btn" onclick="enterApp()">ابدأ</button>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header>
+        <button class="icon-btn" id="back-btn" onclick="goBack()" style="visibility: hidden;">&#8594;</button>
+        <h1 id="header-title">أدعية وزيارات أهل البيت</h1>
+        <button class="icon-btn" onclick="toggleDarkMode()" title="الوضع الليلي">&#9789;</button>
+    </header>
+
+    <!-- الصفحة الرئيسية (الأقسام) -->
+    <div id="home-page" class="page active">
+        <div class="menu-grid">
+            <div class="menu-card" onclick="openCategory('ziyarat')">
+                <div style="display:flex; align-items:center;">
+                    <span class="menu-icon">&#128332;</span>
+                    <div>
+                        <h2>الزيارات المباركة</h2>
+                        <p>زيارة عاشوراء، وارث، آل ياسين</p>
+                    </div>
+                </div>
+                <span>&#8249;</span>
+            </div>
+
+            <div class="menu-card" onclick="openCategory('dua')">
+                <div style="display:flex; align-items:center;">
+                    <span class="menu-icon">&#129330;</span>
+                    <div>
+                        <h2>الأدعية المأثورة</h2>
+                        <p>دعاء الفرج، التوسل، كميل</p>
+                    </div>
+                </div>
+                <span>&#8249;</span>
+            </div>
+
+            <div class="menu-card" onclick="switchPage('tasbih-page', 'السبحة الإلكترونية')">
+                <div style="display:flex; align-items:center;">
+                    <span class="menu-icon">&#128255;</span>
+                    <div>
+                        <h2>السبحة الإلكترونية</h2>
+                        <p>تسبيحة الزهراء عليها السلام</p>
+                    </div>
+                </div>
+                <span>&#8249;</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- صفحة قائمة الزيارات أو الأدعية -->
+    <div id="list-page" class="page">
+        <div class="menu-grid" id="items-list"></div>
+    </div>
+
+    <!-- صفحة القراءة -->
+    <div id="reader-page" class="page">
+        <div class="reader-controls">
+            <button onclick="changeFontSize(2)">تكبير الخط A+</button>
+            <button onclick="changeFontSize(-2)">تصغير الخط A-</button>
+        </div>
+        <div class="text-title" id="reader-title"></div>
+        <div class="text-content" id="reader-body"></div>
+    </div>
+
+    <!-- صفحة السبحة الإلكترونية -->
+    <div id="tasbih-page" class="page">
+        <div class="tasbih-container">
+            <div class="dhikr-selector">
+                <button class="dhikr-btn active" onclick="setDhikr(this, 'الله أكبر', 34)">الله أكبر (34)</button>
+                <button class="dhikr-btn" onclick="setDhikr(this, 'الحمد لله', 33)">الحمد لله (33)</button>
+                <button class="dhikr-btn" onclick="setDhikr(this, 'سبحان الله', 33)">سبحان الله (33)</button>
+            </div>
+
+            <div class="tasbih-circle" onclick="incrementTasbih()">
+                <div class="tasbih-count" id="tasbih-count">0</div>
+                <div class="tasbih-target" id="tasbih-label">الله أكبر • الهدف: 34</div>
+            </div>
+
+            <button class="reset-btn" onclick="resetTasbih()">تصفير العداد</button>
+        </div>
+    </div>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" id="nav-home" onclick="goHome()">
+            <span>&#127968;</span>
+            <span>الرئيسية</span>
+        </button>
+        <button class="nav-item" id="nav-ziyarat" onclick="openCategory('ziyarat')">
+            <span>&#128332;</span>
+            <span>الزيارات</span>
+        </button>
+        <button class="nav-item" id="nav-dua" onclick="openCategory('dua')">
+            <span>&#129330;</span>
+            <span>الأدعية</span>
+        </button>
+        <button class="nav-item" id="nav-tasbih" onclick="switchPage('tasbih-page', 'السبحة الإلكترونية')">
+            <span>&#128255;</span>
+            <span>السبحة</span>
+        </button>
+    </nav>
+
+    <script>
+        // قاعدة بيانات النصوص (تكدر تضيف بيها كل الزيارات والأدعية اللي تريدها)
+        const contentData = {
+            ziyarat: [
+                {
+                    title: "زيارة عاشوراء (مختصرة)",
+                    subtitle: "في زيارة الإمام الحسين عليه السلام",
+                    text: `اَلسَّلامُ عَلَيْكَ يا اَبا عَبْدِ اللهِ، اَلسَّلامُ عَلَيْكَ يَا بْنَ رَسُولِ اللهِ، اَلسَّلامُ عَلَيْكَ يَا بْنَ اَميرِ الْمُؤْمِنينَ وَابْنَ سَيِّدِ الْوَصِيّينَ، اَلسَّلامُ عَلَيْكَ يَا بْنَ فاطِمَةَ سَيِّدَةِ نِساءِ الْعالَمينَ.
+
+اَلسَّلامُ عَلَيْكَ يا ثارَ اللهِ وَابْنَ ثارِهِ وَالْوِتْرَ الْمَوْتُورَ، اَلسَّلامُ عَلَيْكَ وَعَلَى الْاَرْواحِ الَّتي حَلَّتْ بِفِنائِكَ، عَلَيْكُمْ مِنّي جَميعاً سَلامُ اللهِ اَبَداً ما بَقيتُ وَبَقِيَ اللَّيْلُ وَالنَّهارُ.
+
+يا اَبا عَبْدِ اللهِ لَقَدْ عَظُمَتِ الرَّزِيَّةُ وَجَلَّتْ وَعَظُمَتِ الْمُصيبَةُ بِكَ عَلَيْنا وَعَلى جَميعِ اَهْلِ الْاِسْلامِ، وَجَلَّتْ وَعَظُمَتْ مُصيبَتُكَ فِي السَّماواتِ عَلى جَميعِ اَهْلِ السَّماواتِ...`
+                },
+                {
+                    title: "زيارة وارث",
+                    subtitle: "مطلع الزيارة المباركة",
+                    text: `اَلسَّلامُ عَلَيْكَ يا وارِثَ آدَمَ صَفْوَةِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ نُوح نَبِيِّ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ اِبْراهيمَ خَليلِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ مُوسى كَليمِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ عيسى رُوحِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ مُحَمَّد حَبيبِ اللهِ، اَلسَّلامُ عَلَيْكَ يا وارِثَ اَميرِ الْمُؤْمِنينَ عَلَيْهِ السَّلامُ، اَلسَّلامُ عَلَيْكَ يَا بْنَ مُحَمَّدِ الْمُصْطَفى، اَلسَّلامُ عَلَيْكَ يَا بْنَ عَلِيِّ الْمُرْتَضى، اَلسَّلامُ عَلَيْكَ يَا بْنَ فاطِمَةَ الزَّهْراءِ، اَلسَّلامُ عَلَيْكَ يَا بْنَ خَديجَةَ الْكُبْرى...`
+                },
+                {
+                    title: "زيارة آل ياسين",
+                    subtitle: "زيارة الإمام المهدي (عج)",
+                    text: `سَلامٌ عَلى آلِ يس، اَلسَّلامُ عَلَيْكَ يا داعِيَ اللهِ وَرَبّانِيَّ آياتِهِ، اَلسَّلامُ عَلَيْكَ يا بابَ اللهِ وَدَيّانَ دينِهِ، اَلسَّلامُ عَلَيْكَ يا خَليفَةَ اللهِ وَناصِرَ حَقِّهِ، اَلسَّلامُ عَلَيْكَ يا حُجَّةَ اللهِ وَدَليلَ اِرادَتِهِ، اَلسَّلامُ عَلَيْكَ يا تالِيَ كِتابِ اللهِ وَتَرْجُمانَهُ...`
+                }
+            ],
+            dua: [
+                {
+                    title: "دعاء الفرج",
+                    subtitle: "إلهي عظم البلاء",
+                    text: `بِسْمِ اللّهِ الرَّحْمنِ الرَّحيمِ
+
+اِلـهي عَظُمَ الْبَلاءُ، وَبَرِحَ الْخَفاءُ، وَانْكَشَفَ الْغِطاءُ، وَانْقَطَعَ الرَّجاءُ، وَضاقَتِ الاْرْضُ، وَمُنِعَتِ السَّماءُ، وأَنْتَ الْمُسْتَعانُ، وَاِلَيْكَ الْمُشْتَكى، وَعَلَيْكَ الْمُعَوَّلُ فِي الشِّدَّةِ والرَّخاءِ.
+
+اَللّـهُمَّ صَلِّ عَلى مُحَمَّد وَآلِ مُحَمَّد، اُولِي الاْمْرِ الَّذينَ فَرَضْتَ عَلَيْنا طاعَتَهُمْ، وَعَرَّفْتَنا بِذلِكَ مَنْزِلَتَهُمْ، فَفَرِّجْ عَنّا بِحَقِّهِمْ فَرَجاً عاجِلاً قَريباً كَلَمْحِ الْبَصَرِ اَوْ هُوَ اَقْرَبُ، يا مُحَمَّدُ يا عَلِيُّ، يا عَلِيُّ يا مُحَمَّدُ، اِكْفِياني فَاِنَّكُما كافِيانِ، وَانْصُراني فَاِنَّكُما ناصِرانِ، يا مَوْلانا يا صاحِبَ الزَّمانِ، الْغَوْثَ الْغَوْثَ الْغَوْثَ، اَدْرِكْني اَدْرِكْني اَدْرِكْني، السّاعَةَ السّاعَةَ السّاعَةَ، الْعَجَلَ الْعَجَلَ الْعَجَلَ، يا اَرْحَمَ الرّاحِمينَ، بِحَقِّ مُحَمَّد وَآلِهِ الطّاهِرينَ.`
+                },
+                {
+                    title: "دعاء الحجة (عج)",
+                    subtitle: "اللهم كن لوليك",
+                    text: `بِسْمِ اللّهِ الرَّحْمنِ الرَّحيمِ
+
+اَللّـهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ، صَلَواتُكَ عَلَيْهِ وَعَلى آبائِهِ، في هذِهِ السّاعَةِ وَفي كُلِّ ساعَةٍ، وَلِيّاً وَحافِظاً وَقائِداً وَناصِراً وَدَليلاً وَعَيْناً، حَتّى تُسْكِنَهُ اَرْضَكَ طَوْعاً وَتُمَتِّعَهُ فيها طَويلاً.`
+                },
+                {
+                    title: "دعاء كميل (مطلع الدعاء)",
+                    subtitle: "دعاء أمير المؤمنين عليه السلام",
+                    text: `بِسْمِ اللّهِ الرَّحْمنِ الرَّحيمِ
+
+اَللّـهُمَّ اِنّي أَسْأَلُكَ بِرَحْمَتِكَ الَّتي وَسِعَتْ كُلَّ شَيْءٍ، وَبِقُوَّتِكَ الَّتي قَهَرْتَ بِها كُلَّ شَيْءٍ، وَخَضَعَ لَها كُلُّ شَيءٍ، وَذَلَّ لَها كُلُّ شَيءٍ، وَبِجَبَرُوتِكَ الَّتي غَلَبْتَ بِها كُلَّ شَيءٍ، وَبِعِزَّتِكَ الَّتي لا يَقُومُ لَها شَيءٌ، وَبِعَظَمَتِكَ الَّتي مَلاَتْ كُلَّ شَيءٍ، وَبِسُلْطانِكَ الَّذي عَلا كُلَّ شَيءٍ، وَبِوَجْهِكَ الْباقي بَعْدَ فَناءِ كُلِّ شَيءٍ، وَبِأَسْمائِكَ الَّتي مَلاَتْ اَرْكانَ كُلِّ شَيءٍ، وَبِعِلْمِكَ الَّذي اَحاطَ بِكُلِّ شَيءٍ، وَبِنُورِ وَجْهِكَ الَّذي اَضاءَ لَهُ كُلُّ شيءٍ، يا نُورُ يا قُدُّوسُ، يا اَوَّلَ الأَوَّلِينَ وَيا آخِرَ الآخِرينَ...`
+                }
+            ]
+        };
+
+        let currentPageHistory = ['home-page'];
+        let currentCategory = '';
+        let currentFontSize = 24;
+
+        // متغيرات السبحة
+        let tasbihCount = 0;
+        let currentDhikr = 'الله أكبر';
+        let currentTarget = 34;
+
+        function enterApp() {
+            document.getElementById('splash-screen').classList.add('hidden');
+        }
+
+        function switchPage(pageId, title) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('header-title').innerText = title;
+
+            const backBtn = document.getElementById('back-btn');
+            backBtn.style.visibility = (pageId === 'home-page') ? 'hidden' : 'visible';
+
+            // تحديث الشريط السفلي
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (pageId === 'home-page') document.getElementById('nav-home').classList.add('active');
+            else if (pageId === 'tasbih-page') document.getElementById('nav-tasbih').classList.add('active');
+            else if (currentCategory === 'ziyarat') document.getElementById('nav-ziyarat').classList.add('active');
+            else if (currentCategory === 'dua') document.getElementById('nav-dua').classList.add('active');
+
+            if (currentPageHistory[currentPageHistory.length - 1] !== pageId) {
+                currentPageHistory.push(pageId);
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function goHome() {
+            currentCategory = '';
+            currentPageHistory = ['home-page'];
+            switchPage('home-page', 'أدعية وزيارات أهل البيت');
+        }
+
+        function openCategory(cat) {
+            currentCategory = cat;
+            const listEl = document.getElementById('items-list');
+            listEl.innerHTML = '';
+            const items = contentData[cat];
+            const title = (cat === 'ziyarat') ? 'الزيارات المباركة' : 'الأدعية المأثورة';
+
+            items.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.onclick = () => openReader(cat, index);
+                card.innerHTML = `
+                    <div>
+                        <h2>${item.title}</h2>
+                        <p>${item.subtitle}</p>
+                    </div>
+                    <span>&#8249;</span>
+                `;
+                listEl.appendChild(card);
+            });
+
+            switchPage('list-page', title);
+        }
+
+        function openReader(cat, index) {
+            const item = contentData[cat][index];
+            document.getElementById('reader-title').innerText = item.title;
+            document.getElementById('reader-body').innerText = item.text;
+            document.getElementById('reader-body').style.fontSize = currentFontSize + 'px';
+            switchPage('reader-page', item.title);
+        }
+
+        function goBack() {
+            if (currentPageHistory.length > 1) {
+                currentPageHistory.pop();
+                const prevPage = currentPageHistory[currentPageHistory.length - 1];
+                if (prevPage === 'home-page') {
+                    goHome();
+                } else if (prevPage === 'list-page') {
+                    openCategory(currentCategory);
+                } else {
+                    switchPage(prevPage, 'أدعية وزيارات أهل البيت');
+                }
+            } else {
+                goHome();
+            }
+        }
+
+        function changeFontSize(delta) {
+            currentFontSize = Math.max(16, Math.min(40, currentFontSize + delta));
+            document.getElementById('reader-body').style.fontSize = currentFontSize + 'px';
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        // وظائف السبحة الإلكترونية
+        function setDhikr(btn, dhikr, target) {
+            document.querySelectorAll('.dhikr-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentDhikr = dhikr;
+            currentTarget = target;
+            tasbihCount = 0;
+            updateTasbihUI();
+        }
+
+        function incrementTasbih() {
+            tasbihCount++;
+            if (navigator.vibrate) navigator.vibrate(25);
+            updateTasbihUI();
+        }
+
+        function resetTasbih() {
+            tasbihCount = 0;
+            updateTasbihUI();
+        }
+
+        function updateTasbihUI() {
+            document.getElementById('tasbih-count').innerText = tasbihCount;
+            document.getElementById('tasbih-label').innerText = `${currentDhikr} • الهدف: ${currentTarget}`;
+        }
+    </script>
+</body>
+</html>
+
