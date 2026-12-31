@@ -312,6 +312,21 @@
             document.getElementById('tasbih-count').innerText = tasbihCount;
             document.getElementById('tasbih-label').innerText = `${currentDhikr} • الهدف: ${currentTarget}`;
         }
+    
+        document.addEventListener("DOMContentLoaded", () => {
+            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+                window.Capacitor.Plugins.App.addListener("backButton", () => {
+                    const homeActive = document.getElementById("home-page").classList.contains("active");
+                    const splashHidden = document.getElementById("splash-screen").classList.contains("hidden");
+                    if (!homeActive && splashHidden) {
+                        goBack();
+                    } else {
+                        window.Capacitor.Plugins.App.exitApp();
+                    }
+                });
+            }
+        });
+
     </script>
 </body>
 </html>
