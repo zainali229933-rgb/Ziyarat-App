@@ -131,6 +131,21 @@
         body.dark-mode .nav-item { color: #b0b0b0; }
         .nav-item.active { color: var(--primary-color); font-weight: 700; }
         body.dark-mode .nav-item.active { color: var(--gold-color); }
+    
+        .audio-box {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 12px; margin-bottom: 14px;
+            backdrop-filter: blur(8px); text-align: center; display: none;
+        }
+        .audio-box audio { width: 100%; height: 42px; outline: none; }
+        .audio-label { font-size: 0.9rem; color: var(--gold-color); font-weight: 700; margin-bottom: 6px; display: block; }
+    
+        .reciter-select {
+            width: 100%; padding: 8px 12px; margin-bottom: 10px;
+            border-radius: 10px; border: 1px solid var(--gold-color);
+            background: var(--bg-color); color: var(--text-color);
+            font-family: "Tajawal", sans-serif; font-size: 0.95rem; outline: none;
+        }
     </style>
 </head>
 <body>
@@ -177,6 +192,12 @@
             <button onclick="changeFontSize(2)">تكبير الخط A+</button>
             <button onclick="changeFontSize(-2)">تصغير الخط A-</button>
         </div>
+        
+        <div class="audio-box" id="audio-box">
+            <span class="audio-label">&#127911; الاستماع الصوتي</span>
+            <select id="reciter-select" class="reciter-select" onchange="changeReciter()"></select>
+            <audio id="audio-player" controls preload="none"></audio>
+        </div>
         <div class="text-title" id="reader-title"></div>
         <div class="text-content" id="reader-body"></div>
     </div>
@@ -220,6 +241,7 @@
         }
 
         function renderPage(pageId, title, cat) {
+            if (pageId !== 'reader-page') stopAudio();
             document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
             document.getElementById('header-title').innerText = title;
@@ -263,10 +285,49 @@
             renderPage('list-page', title, cat);
         }
 
+        
+        
+        function setupAudio(audiosList) {
+            const box = document.getElementById("audio-box");
+            const player = document.getElementById("audio-player");
+            const select = document.getElementById("reciter-select");
+            if (!box || !player || !select) return;
+            player.pause();
+            select.innerHTML = "";
+            const validAudios = (audiosList || []).filter(a => a.url && a.url.trim() !== "");
+            if (validAudios.length > 0) {
+                validAudios.forEach(a => {
+                    const opt = document.createElement("option");
+                    opt.value = a.url.trim();
+                    opt.textContent = a.reciter;
+                    select.appendChild(opt);
+                });
+                player.src = validAudios[0].url.trim();
+                box.style.display = "block";
+            } else {
+                player.removeAttribute("src");
+                player.load();
+                box.style.display = "none";
+            }
+        }
+        function changeReciter() {
+            const player = document.getElementById("audio-player");
+            const select = document.getElementById("reciter-select");
+            if (player && select && select.value) {
+                player.src = select.value;
+                player.play().catch(() => {});
+            }
+        }
+        function stopAudio() {
+            const player = document.getElementById("audio-player");
+            if (player) player.pause();
+        }
+
         function openReader(cat, index) {
             const item = contentData[cat][index];
             document.getElementById('reader-title').innerText = item.title;
             document.getElementById('reader-body').innerText = item.text;
+            setupAudio(item.audios);
             document.getElementById('reader-body').style.fontSize = currentFontSize + 'px';
             history.pushState({ page: 'reader-page', cat: cat, index: index, title: item.title }, '', '#read-' + cat + '-' + index);
             renderPage('reader-page', item.title, cat);
