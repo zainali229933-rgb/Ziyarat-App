@@ -391,61 +391,91 @@
 })();
 </script>
 
-<!-- START_BTN_FIX_START -->
+
+<!-- REPAIR_UI_START -->
+<style>
+  .bottom-nav, nav.bottom-nav, #bottom-nav, [class*="bottom-nav"] {
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 999 !important;
+  }
+  .page.active, .app-view.active {
+    pointer-events: auto !important;
+  }
+</style>
 <script>
 (function() {
-  function openMainApp(e) {
-    if (e) { e.preventDefault(); e.stopPropagation(); }
-    const candidates = [
-      'splash', 'splash-screen', 'splashScreen', 'start-screen',
-      'cover-screen', 'welcome-screen', 'intro-screen', 'landing-screen'
-    ];
-    candidates.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) {
-        el.style.display = 'none';
-        el.classList.add('hidden', 'hide', 'done');
-      }
-    });
-    document.querySelectorAll('[class*="splash"],[id*="splash"],[class*="cover"],[id*="cover"]').forEach(el => {
-      if (el.querySelector && (el.textContent || '').includes('ابدأ')) {
-        el.style.display = 'none';
-        el.style.pointerEvents = 'none';
-      }
-    });
-    if (typeof window.switchPage === 'function') {
-      try { window.switchPage('sections-page'); } catch (_) {}
-    }
-    document.querySelectorAll('.page,.app-view').forEach(p => {
-      if (p.id === 'sections-page' || p.id === 'home-page') p.style.display = 'block';
-    });
+  function detectPages() {
+    return Array.from(document.querySelectorAll('.page, [id$="-page"]'));
   }
 
-  window.startApp = window.startApp || openMainApp;
-  window.enterApp = window.enterApp || openMainApp;
+  function showPageSafe(pageId) {
+    const pages = detectPages();
+    if (!pages.length) return;
+    let target = pageId ? document.getElementById(pageId) : null;
+    if (!target) {
+      target = pages.find(p => !p.id.includes('splash')) || pages[0];
+    }
+    pages.forEach(p => {
+      const isTarget = (p === target);
+      p.classList.toggle('active', isTarget);
+      p.style.display = isTarget ? 'block' : 'none';
+      p.style.pointerEvents = isTarget ? 'auto' : 'none';
+    });
+    document.querySelectorAll('.nav-item').forEach(n => {
+      n.classList.toggle('active', !!(pageId && n.id && n.id.includes(pageId.replace('-page',''))));
+    });
+    if (target && target.id === 'tasbih-page' && typeof window.renderTasbih === 'function') {
+      try { window.renderTasbih(); } catch (_) {}
+    }
+  }
 
-  function bindStartButtons() {
-    document.querySelectorAll('button,a,div,span').forEach(el => {
-      const txt = (el.textContent || '').trim();
-      if (txt === 'ابدأ' || txt.startsWith('ابدأ')) {
-        if (el.children.length <= 1) {
-          el.style.cursor = 'pointer';
-          el.style.pointerEvents = 'auto';
-          el.style.zIndex = '9999';
-          el.removeEventListener('click', openMainApp);
-          el.addEventListener('click', openMainApp, true);
-          el.addEventListener('touchend', openMainApp, { passive: false });
+  const prevSwitch = window.switchPage;
+  window.switchPage = function(page) {
+    try {
+      if (typeof prevSwitch === 'function') prevSwitch(page);
+    } catch (_) {}
+    showPageSafe(page);
+  };
+
+  function dismissSplashAndEnter(e) {
+    if (e) e.preventDefault();
+    document.querySelectorAll('[id*="splash"],[class*="splash"],[id*="cover"],[class*="intro"]').forEach(el => {
+      const txt = (el.textContent || '');
+      if (el.id && /splash|cover|intro/i.test(el.id) || txt.includes('ابدأ')) {
+        if (!el.closest('.page') && el.id !== 'tasbih-page') {
+          el.style.display = 'none';
+          el.style.pointerEvents = 'none';
         }
       }
     });
+    const firstPage = detectPages().find(p => !/splash|cover|intro/i.test(p.id));
+    showPageSafe(firstPage ? firstPage.id : null);
   }
 
-  document.addEventListener('DOMContentLoaded', bindStartButtons);
-  window.addEventListener('load', bindStartButtons);
-  setTimeout(bindStartButtons, 300);
+  function bindEntry() {
+    document.querySelectorAll('button,a,div,span').forEach(el => {
+      const t = (el.textContent || '').trim();
+      if ((t === 'ابدأ' || t === 'ابدأ الآن') && el.children.length <= 1 && !el.dataset.repairBound) {
+        el.dataset.repairBound = '1';
+        el.style.pointerEvents = 'auto';
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', dismissSplashAndEnter);
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    bindEntry();
+    const nav = document.querySelector('.bottom-nav, #bottom-nav, [class*="bottom-nav"]');
+    if (nav) nav.style.display = 'flex';
+  });
+  setTimeout(bindEntry, 400);
 })();
 </script>
-<!-- START_BTN_FIX_END -->
+<!-- REPAIR_UI_END -->
 
 </body>
 </html>
