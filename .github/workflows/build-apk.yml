@@ -18,6 +18,10 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
       - run: npm install
+      - name: Obfuscate JS files
+        run: |
+          npm install -g javascript-obfuscator
+          javascript-obfuscator www/ --output www/ --compact true --control-flow-flattening true --self-defending true
       - run: npx cap add android
       - run: npx cap sync android
       - name: Generate App Icon

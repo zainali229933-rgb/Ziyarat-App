@@ -2,5 +2,12 @@
   "appId": "com.zain.ziyarat",
   "appName": "أدعية وزيارات",
   "webDir": "www",
-  "bundledWebRuntime": false
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  },
+  "server": {
+    "cleartext": false
+  }
 }
