@@ -390,5 +390,62 @@
   document.addEventListener('DOMContentLoaded', render);
 })();
 </script>
+
+<!-- START_BTN_FIX_START -->
+<script>
+(function() {
+  function openMainApp(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    const candidates = [
+      'splash', 'splash-screen', 'splashScreen', 'start-screen',
+      'cover-screen', 'welcome-screen', 'intro-screen', 'landing-screen'
+    ];
+    candidates.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.style.display = 'none';
+        el.classList.add('hidden', 'hide', 'done');
+      }
+    });
+    document.querySelectorAll('[class*="splash"],[id*="splash"],[class*="cover"],[id*="cover"]').forEach(el => {
+      if (el.querySelector && (el.textContent || '').includes('ابدأ')) {
+        el.style.display = 'none';
+        el.style.pointerEvents = 'none';
+      }
+    });
+    if (typeof window.switchPage === 'function') {
+      try { window.switchPage('sections-page'); } catch (_) {}
+    }
+    document.querySelectorAll('.page,.app-view').forEach(p => {
+      if (p.id === 'sections-page' || p.id === 'home-page') p.style.display = 'block';
+    });
+  }
+
+  window.startApp = window.startApp || openMainApp;
+  window.enterApp = window.enterApp || openMainApp;
+
+  function bindStartButtons() {
+    document.querySelectorAll('button,a,div,span').forEach(el => {
+      const txt = (el.textContent || '').trim();
+      if (txt === 'ابدأ' || txt.startsWith('ابدأ')) {
+        if (el.children.length <= 1) {
+          el.style.cursor = 'pointer';
+          el.style.pointerEvents = 'auto';
+          el.style.zIndex = '9999';
+          el.removeEventListener('click', openMainApp);
+          el.addEventListener('click', openMainApp, true);
+          el.addEventListener('touchend', openMainApp, { passive: false });
+        }
+      }
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', bindStartButtons);
+  window.addEventListener('load', bindStartButtons);
+  setTimeout(bindStartButtons, 300);
+})();
+</script>
+<!-- START_BTN_FIX_END -->
+
 </body>
 </html>
