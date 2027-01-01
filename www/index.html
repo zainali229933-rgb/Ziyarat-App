@@ -202,192 +202,193 @@
         <div class="text-content" id="reader-body"></div>
     </div>
 
-    <div id="tasbih-page" class="page">
-        <div class="tasbih-container">
-            <div class="dhikr-selector">
-                <button class="dhikr-btn active" onclick="setDhikr(this, 'الله أكبر', 34)">الله أكبر (34)</button>
-                <button class="dhikr-btn" onclick="setDhikr(this, 'الحمد لله', 33)">الحمد لله (33)</button>
-                <button class="dhikr-btn" onclick="setDhikr(this, 'سبحان الله', 33)">سبحان الله (33)</button>
-            </div>
-            <div class="tasbih-circle" onclick="incrementTasbih()">
-                <div class="tasbih-count" id="tasbih-count">0</div>
-                <div class="tasbih-target" id="tasbih-label">الله أكبر • الهدف: 34</div>
-            </div>
-            <button class="reset-btn" onclick="resetTasbih()">تصفير العداد</button>
-        </div>
+    <div id="tasbih-page" class="page" style="padding:14px; max-width:520px; margin:0 auto;">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+    <h2 style="margin:0; font-size:20px;">المسبحة</h2>
+    <div style="display:flex; gap:8px;">
+      <button id="tasbih-sound-btn" type="button" onclick="toggleTasbihSound()" style="background:#1c2321; color:#e6f2ec; border:1px solid #2d3b35; border-radius:10px; padding:6px 10px; cursor:pointer;">🔊</button>
+      <button type="button" onclick="resetCurrentTasbih()" style="background:#1c2321; color:#e6f2ec; border:1px solid #2d3b35; border-radius:10px; padding:6px 10px; cursor:pointer;">↺</button>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:#141917; padding:6px; border-radius:14px; border:1px solid #26312c; margin-bottom:14px;">
+    <button id="tab-zahra" type="button" onclick="switchTasbihMode('zahra')" style="padding:9px 6px; border:none; border-radius:10px; background:#23362d; color:#fff; font-weight:700; cursor:pointer;">تسبيح الزهراء</button>
+    <button id="tab-open" type="button" onclick="switchTasbihMode('open')" style="padding:9px 6px; border:none; border-radius:10px; background:transparent; color:#9fb0a8; font-weight:700; cursor:pointer;">عداد مفتوح</button>
+    <button id="tab-custom" type="button" onclick="switchTasbihMode('custom')" style="padding:9px 6px; border:none; border-radius:10px; background:transparent; color:#9fb0a8; font-weight:700; cursor:pointer;">تسبيح مخصص</button>
+  </div>
+
+  <div style="background:linear-gradient(180deg,#171e1b,#111614); border:1px solid #27332d; border-radius:22px; padding:20px 16px; text-align:center; box-shadow:0 10px 28px rgba(0,0,0,.35);">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; color:#9fb0a8; margin-bottom:12px;">
+      <span id="tasbih-stage-label">المرحلة 1 من 3</span>
+      <span id="tasbih-total-label">الإجمالي 0 / 100</span>
     </div>
 
-    <nav class="bottom-nav">
-        <button class="nav-item active" id="nav-home" onclick="goHome()"><span>&#127968;</span><span>الرئيسية</span></button>
-        <button class="nav-item" id="nav-ziyarat" onclick="openCategory('ziyarat')"><span>&#128332;</span><span>الزيارات</span></button>
-        <button class="nav-item" id="nav-dua" onclick="openCategory('dua')"><span>&#129330;</span><span>الأدعية</span></button>
-        <button class="nav-item" id="nav-tasbih" onclick="switchPage('tasbih-page', 'السبحة الإلكترونية')"><span>&#128255;</span><span>السبحة</span></button>
-    </nav>
+    <div id="tasbih-phrase" style="font-size:32px; font-weight:800; color:#f2f7f4; margin:8px 0 14px; line-height:1.4;">اللَّهُ أَكْبَرُ</div>
+    <div id="tasbih-dots" style="display:flex; justify-content:center; gap:6px; margin-bottom:12px;"></div>
+    <div id="tasbih-count" style="font-size:52px; font-weight:800; color:#ffffff; line-height:1.1;">0</div>
+    <div id="tasbih-target" style="font-size:14px; color:#8fa399; margin-top:4px;">من 34</div>
+  </div>
 
-    <script src="data.js"></script>
-    <script>
-        let currentCategory = '';
-        let currentFontSize = 24;
-        let tasbihCount = 0;
-        let currentDhikr = 'الله أكبر';
-        let currentTarget = 34;
+  <div style="text-align:center; color:#9fb0a8; font-size:13px; margin:18px 0 8px;">اضغط على المسبحة</div>
 
-        // تهيئة سجل الرجوع داخل الهاتف
-        history.replaceState({ page: 'home-page', cat: '' }, '', '#home');
+  <div id="tasbih-beads-track" onclick="tapTasbihBead()" role="button" tabindex="0" aria-label="اضغط على المسبحة"
+       style="position:relative; height:104px; display:flex; align-items:center; justify-content:center; gap:10px; overflow:hidden; padding:0 8px; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent;">
+    <div style="position:absolute; left:0; right:0; top:50%; height:2px; background:rgba(160,210,185,.28); transform:translateY(-50%); pointer-events:none;"></div>
+    <div class="tasbih-bead"></div>
+    <div class="tasbih-bead"></div>
+    <div class="tasbih-bead"></div>
+    <div class="tasbih-bead"></div>
+    <div class="tasbih-bead"></div>
+  </div>
+</div>
 
-        function enterApp() {
-            document.getElementById('splash-screen').classList.add('hidden');
-            history.pushState({ page: 'home-page', cat: '' }, '', '#home');
-        }
+<style>
+  .tasbih-bead {
+    width: 62px; height: 62px; border-radius: 50%; flex: 0 0 62px; position: relative;
+    background: radial-gradient(circle at 30% 26%, rgba(255,255,255,.78) 0%, rgba(164,255,205,.35) 22%, rgba(20,138,78,.92) 60%, rgba(6,46,27,.98) 100%);
+    box-shadow: inset -6px -8px 14px rgba(0,0,0,.55), inset 4px 5px 10px rgba(200,255,225,.45), 0 8px 18px rgba(0,220,115,.22);
+    transition: transform .18s cubic-bezier(.22,1,.36,1), filter .18s ease;
+  }
+  .tasbih-bead::after {
+    content: ""; position: absolute; top: 12%; left: 20%; width: 24%; height: 16%; border-radius: 50%;
+    background: rgba(255,255,255,.65); transform: rotate(-28deg);
+  }
+  .tasbih-bead.active-pulse { transform: scale(1.12) translateY(-4px); filter: brightness(1.18); }
+  #tasbih-beads-track.bead-shift .tasbih-bead { animation: beadSlide .22s ease; }
+  @keyframes beadSlide { 0% { transform: translateX(18px); } 100% { transform: translateX(0); } }
+</style>
+<script>
+(function() {
+  const ZAHRA = [
+    { phrase: 'اللَّهُ أَكْبَرُ', target: 34 },
+    { phrase: 'الْحَمْدُ لِلَّهِ', target: 33 },
+    { phrase: 'سُبْحَانَ اللَّهِ', target: 33 }
+  ];
+  const CUSTOM = [
+    { phrase: 'أَسْتَغْفِرُ اللَّهَ', target: 100 },
+    { phrase: 'الْحَمْدُ لِلَّهِ', target: 33 },
+    { phrase: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ', target: 100 },
+    { phrase: 'سُبْحَانَ اللَّهِ', target: 33 },
+    { phrase: 'اللَّهُ أَكْبَرُ', target: 34 },
+    { phrase: 'لَا إِلَهَ إِلَّا اللَّهُ', target: 100 }
+  ];
+  const KEY = 'ziyarat_tasbih_v2';
+  let st = { mode: 'zahra', sound: true, zStage: 0, zCount: 0, openCount: 0, cIdx: 0, cCount: 0 };
+  try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 
-        function renderPage(pageId, title, cat) {
-            if (pageId !== 'reader-page') stopAudio();
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(pageId).classList.add('active');
-            document.getElementById('header-title').innerText = title;
-            document.getElementById('back-btn').style.visibility = (pageId === 'home-page') ? 'hidden' : 'visible';
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            if (pageId === 'home-page') document.getElementById('nav-home').classList.add('active');
-            else if (pageId === 'tasbih-page') document.getElementById('nav-tasbih').classList.add('active');
-            else if (cat === 'ziyarat') document.getElementById('nav-ziyarat').classList.add('active');
-            else if (cat === 'dua') document.getElementById('nav-dua').classList.add('active');
-            window.scrollTo(0, 0);
-        }
+  let ctx = null;
+  function clickSound() {
+    if (!st.sound) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(520, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(210, ctx.currentTime + 0.045);
+      g.gain.setValueAtTime(0.08, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + 0.055);
+    } catch (e) {}
+  }
 
-        function switchPage(pageId, title) {
-            history.pushState({ page: pageId, title: title, cat: currentCategory }, '', '#' + pageId);
-            renderPage(pageId, title, currentCategory);
-        }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-        function goHome() {
-            currentCategory = '';
-            history.pushState({ page: 'home-page', cat: '' }, '', '#home');
-            renderPage('home-page', 'أدعية وزيارات أهل البيت', '');
-        }
+  function render() {
+    const p = document.getElementById('tasbih-phrase');
+    const c = document.getElementById('tasbih-count');
+    const t = document.getElementById('tasbih-target');
+    const s = document.getElementById('tasbih-stage-label');
+    const tot = document.getElementById('tasbih-total-label');
+    const dots = document.getElementById('tasbih-dots');
+    const sb = document.getElementById('tasbih-sound-btn');
+    if (!p) return;
+    if (sb) sb.textContent = st.sound ? '🔊' : '🔇';
+    ['zahra', 'open', 'custom'].forEach(m => {
+      const b = document.getElementById('tab-' + m);
+      if (!b) return;
+      b.style.background = st.mode === m ? '#23362d' : 'transparent';
+      b.style.color = st.mode === m ? '#fff' : '#9fb0a8';
+    });
+    dots.innerHTML = '';
+    if (st.mode === 'zahra') {
+      const stage = ZAHRA[st.zStage] || ZAHRA[0];
+      p.textContent = stage.phrase;
+      c.textContent = String(st.zCount);
+      t.textContent = 'من ' + stage.target;
+      s.textContent = 'المرحلة ' + (st.zStage + 1) + ' من 3';
+      let sum = st.zCount;
+      for (let i = 0; i < st.zStage; i++) sum += ZAHRA[i].target;
+      tot.textContent = 'الإجمالي ' + Math.min(100, sum) + ' / 100';
+      ZAHRA.forEach((_, i) => {
+        const d = document.createElement('span');
+        d.style.cssText = 'width:8px;height:8px;border-radius:50%;background:' + (i <= st.zStage ? '#34d399' : '#33413b');
+        dots.appendChild(d);
+      });
+    } else if (st.mode === 'open') {
+      p.textContent = 'سَبِّحْ بِمَا شِئْتَ';
+      c.textContent = String(st.openCount);
+      t.textContent = 'عداد مفتوح';
+      s.textContent = 'عداد مفتوح';
+      tot.textContent = 'الإجمالي ' + st.openCount;
+    } else {
+      const item = CUSTOM[st.cIdx] || CUSTOM[0];
+      p.textContent = item.phrase;
+      c.textContent = String(st.cCount);
+      t.textContent = 'من ' + item.target;
+      s.textContent = (st.cIdx + 1) + ' / ' + CUSTOM.length;
+      tot.textContent = 'الإجمالي ' + st.cCount + ' / ' + item.target;
+      CUSTOM.forEach((_, i) => {
+        const d = document.createElement('span');
+        d.style.cssText = 'width:7px;height:7px;border-radius:50%;cursor:pointer;background:' + (i === st.cIdx ? '#34d399' : '#33413b');
+        d.onclick = e => { e.stopPropagation(); st.cIdx = i; st.cCount = 0; save(); render(); };
+        dots.appendChild(d);
+      });
+    }
+  }
 
-        function buildCategoryList(cat) {
-            currentCategory = cat;
-            const listEl = document.getElementById('items-list');
-            listEl.innerHTML = '';
-            contentData[cat].forEach((item, index) => {
-                const card = document.createElement('div');
-                card.className = 'menu-card';
-                card.onclick = () => openReader(cat, index);
-                card.innerHTML = `<div><h2>${item.title}</h2><p>${item.subtitle}</p></div><span>&#8249;</span>`;
-                listEl.appendChild(card);
-            });
-        }
+  window.switchTasbihMode = m => { st.mode = m; save(); render(); };
+  window.toggleTasbihSound = () => { st.sound = !st.sound; save(); render(); };
+  window.resetCurrentTasbih = () => {
+    if (st.mode === 'zahra') { st.zStage = 0; st.zCount = 0; }
+    else if (st.mode === 'open') st.openCount = 0;
+    else st.cCount = 0;
+    save(); render();
+  };
+  window.tapTasbihBead = () => {
+    if (st.mode === 'zahra') {
+      const stage = ZAHRA[st.zStage];
+      st.zCount++;
+      if (st.zCount >= stage.target) {
+        if (st.zStage < ZAHRA.length - 1) { st.zStage++; st.zCount = 0; if (navigator.vibrate) navigator.vibrate([35,40,35]); }
+        else if (navigator.vibrate) navigator.vibrate([60,50,60]);
+      } else if (navigator.vibrate) navigator.vibrate(14);
+    } else if (st.mode === 'open') {
+      st.openCount++;
+      if (navigator.vibrate) navigator.vibrate(14);
+    } else {
+      const item = CUSTOM[st.cIdx];
+      st.cCount++;
+      if (st.cCount >= item.target) { st.cIdx = (st.cIdx + 1) % CUSTOM.length; st.cCount = 0; if (navigator.vibrate) navigator.vibrate([35,40,35]); }
+      else if (navigator.vibrate) navigator.vibrate(14);
+    }
+    clickSound(); save(); render();
+    const track = document.getElementById('tasbih-beads-track');
+    const beads = document.querySelectorAll('.tasbih-bead');
+    if (track) { track.classList.remove('bead-shift'); void track.offsetWidth; track.classList.add('bead-shift'); }
+    const b = beads[2] || beads[0];
+    if (b) { b.classList.add('active-pulse'); setTimeout(() => b.classList.remove('active-pulse'), 160); }
+  };
 
-        function openCategory(cat) {
-            buildCategoryList(cat);
-            const title = cat === 'ziyarat' ? 'الزيارات المباركة' : 'الأدعية المأثورة';
-            history.pushState({ page: 'list-page', cat: cat, title: title }, '', '#' + cat);
-            renderPage('list-page', title, cat);
-        }
-
-        
-        
-        function setupAudio(audiosList) {
-            const box = document.getElementById("audio-box");
-            const player = document.getElementById("audio-player");
-            const select = document.getElementById("reciter-select");
-            if (!box || !player || !select) return;
-            player.pause();
-            select.innerHTML = "";
-            const validAudios = (audiosList || []).filter(a => a.url && a.url.trim() !== "");
-            if (validAudios.length > 0) {
-                validAudios.forEach(a => {
-                    const opt = document.createElement("option");
-                    opt.value = a.url.trim();
-                    opt.textContent = a.reciter;
-                    select.appendChild(opt);
-                });
-                player.src = validAudios[0].url.trim();
-                box.style.display = "block";
-            } else {
-                player.removeAttribute("src");
-                player.load();
-                box.style.display = "none";
-            }
-        }
-        function changeReciter() {
-            const player = document.getElementById("audio-player");
-            const select = document.getElementById("reciter-select");
-            if (player && select && select.value) {
-                player.src = select.value;
-                player.play().catch(() => {});
-            }
-        }
-        function stopAudio() {
-            const player = document.getElementById("audio-player");
-            if (player) player.pause();
-        }
-
-        function openReader(cat, index) {
-            const item = contentData[cat][index];
-            document.getElementById('reader-title').innerText = item.title;
-            document.getElementById('reader-body').innerText = item.text;
-            setupAudio(item.audios);
-            document.getElementById('reader-body').style.fontSize = currentFontSize + 'px';
-            history.pushState({ page: 'reader-page', cat: cat, index: index, title: item.title }, '', '#read-' + cat + '-' + index);
-            renderPage('reader-page', item.title, cat);
-        }
-
-        function goBack() {
-            history.back();
-        }
-
-        // التحكم بزر الرجوع الحقيقي في الهاتف
-        window.addEventListener('popstate', (event) => {
-            const state = event.state;
-            if (!state || state.page === 'home-page') {
-                currentCategory = '';
-                renderPage('home-page', 'أدعية وزيارات أهل البيت', '');
-            } else if (state.page === 'list-page') {
-                buildCategoryList(state.cat);
-                renderPage('list-page', state.title, state.cat);
-            } else if (state.page === 'reader-page') {
-                const item = contentData[state.cat][state.index];
-                document.getElementById('reader-title').innerText = item.title;
-                document.getElementById('reader-body').innerText = item.text;
-                renderPage('reader-page', item.title, state.cat);
-            } else {
-                renderPage(state.page, state.title || 'أدعية وزيارات أهل البيت', state.cat || '');
-            }
-        });
-
-        function changeFontSize(delta) {
-            currentFontSize = Math.max(16, Math.min(40, currentFontSize + delta));
-            document.getElementById('reader-body').style.fontSize = currentFontSize + 'px';
-        }
-        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
-        function setDhikr(btn, dhikr, target) {
-            document.querySelectorAll('.dhikr-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            currentDhikr = dhikr; currentTarget = target; tasbihCount = 0;
-            updateTasbihUI();
-        }
-        function incrementTasbih() { tasbihCount++; if (navigator.vibrate) navigator.vibrate(25); updateTasbihUI(); }
-        function resetTasbih() { tasbihCount = 0; updateTasbihUI(); }
-        function updateTasbihUI() {
-            document.getElementById('tasbih-count').innerText = tasbihCount;
-            document.getElementById('tasbih-label').innerText = `${currentDhikr} • الهدف: ${currentTarget}`;
-        }
-    
-        document.addEventListener("DOMContentLoaded", () => {
-            if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-                window.Capacitor.Plugins.App.addListener("backButton", () => {
-                    const homeActive = document.getElementById("home-page").classList.contains("active");
-                    const splashHidden = document.getElementById("splash-screen").classList.contains("hidden");
-                    if (!homeActive && splashHidden) {
-                        goBack();
-                    } else {
-                        window.Capacitor.Plugins.App.exitApp();
-                    }
-                });
-            }
-        });
-
-    </script>
+  if (typeof window.switchPage === 'function') {
+    const origSwitchPage = window.switchPage;
+    window.switchPage = function(page) {
+      origSwitchPage(page);
+      if (page === 'tasbih-page') render();
+    };
+  }
+  document.addEventListener('DOMContentLoaded', render);
+})();
+</script>
 </body>
 </html>
