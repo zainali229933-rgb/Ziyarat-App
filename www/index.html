@@ -154,7 +154,7 @@
     </div>
 
     <header>
-        <button class="icon-btn" id="back-btn" onclick="goBack()" style="visibility: hidden;">&#8594;</button>
+        <button class="icon-btn" id="back-btn" onclick="goBack()" style="visibility:visible;pointer-events:auto;">&#8594;</button>
         <h1 id="header-title">أدعية وزيارات أهل البيت</h1>
         <button class="icon-btn" onclick="toggleDarkMode()" title="الوضع الليلي">&#9789;</button>
     </header>
@@ -392,90 +392,115 @@
 </script>
 
 
-<!-- REPAIR_UI_START -->
+
+<!-- NATIVE_NAV_FIX_START -->
 <style>
-  .bottom-nav, nav.bottom-nav, #bottom-nav, [class*="bottom-nav"] {
-    display: flex !important;
+  #back-btn {
     visibility: visible !important;
     opacity: 1 !important;
     pointer-events: auto !important;
-    z-index: 999 !important;
   }
-  .page.active, .app-view.active {
-    pointer-events: auto !important;
+  #z-bottom-nav {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    height: 62px;
+    background: #101815;
+    border-top: 1px solid #263630;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 9998;
+    padding-bottom: env(safe-area-inset-bottom);
   }
+  #z-bottom-nav button {
+    flex: 1;
+    height: 100%;
+    background: transparent;
+    border: none;
+    color: #9fb2a9;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+  }
+  #z-bottom-nav button.active {
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.08);
+  }
+  body { padding-bottom: 74px !important; }
 </style>
+
 <script>
 (function() {
-  function detectPages() {
-    return Array.from(document.querySelectorAll('.page, [id$="-page"]'));
+  function ensureBottomNav() {
+    if (document.getElementById('z-bottom-nav')) return;
+    const nav = document.createElement('nav');
+    nav.id = 'z-bottom-nav';
+    nav.innerHTML =
+      '<button type="button" data-nav="home">🏠<span>الرئيسية</span></button>' +
+      '<button type="button" data-nav="ziyarat">🕌<span>الزيارات</span></button>' +
+      '<button type="button" data-nav="duas">🤲<span>الأدعية</span></button>' +
+      '<button type="button" data-nav="tasbih">📿<span>المسبحة</span></button>';
+
+    nav.querySelector('[data-nav="home"]').onclick = () => {
+      if (typeof window.switchPage === 'function') window.switchPage('home-page');
+      else if (typeof window.goBack === 'function') window.goBack();
+      setNavActive('home');
+    };
+    nav.querySelector('[data-nav="ziyarat"]').onclick = () => {
+      if (typeof window.openCategory === 'function') window.openCategory('ziyarat');
+      setNavActive('ziyarat');
+    };
+    nav.querySelector('[data-nav="duas"]').onclick = () => {
+      if (typeof window.openCategory === 'function') window.openCategory('dua');
+      setNavActive('duas');
+    };
+    nav.querySelector('[data-nav="tasbih"]').onclick = () => {
+      if (typeof window.switchPage === 'function') window.switchPage('tasbih-page');
+      if (typeof window.renderTasbih === 'function') window.renderTasbih();
+      setNavActive('tasbih');
+    };
+    document.body.appendChild(nav);
   }
 
-  function showPageSafe(pageId) {
-    const pages = detectPages();
-    if (!pages.length) return;
-    let target = pageId ? document.getElementById(pageId) : null;
-    if (!target) {
-      target = pages.find(p => !p.id.includes('splash')) || pages[0];
+  function setNavActive(key) {
+    document.querySelectorAll('#z-bottom-nav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === key);
+    });
+  }
+
+  function wireBackButton() {
+    const backBtn = document.getElementById('back-btn');
+    if (backBtn && typeof window.goBack === 'function') {
+      backBtn.style.visibility = 'visible';
+      backBtn.onclick = (e) => {
+        e.preventDefault();
+        window.goBack();
+      };
     }
-    pages.forEach(p => {
-      const isTarget = (p === target);
-      p.classList.toggle('active', isTarget);
-      p.style.display = isTarget ? 'block' : 'none';
-      p.style.pointerEvents = isTarget ? 'auto' : 'none';
-    });
-    document.querySelectorAll('.nav-item').forEach(n => {
-      n.classList.toggle('active', !!(pageId && n.id && n.id.includes(pageId.replace('-page',''))));
-    });
-    if (target && target.id === 'tasbih-page' && typeof window.renderTasbih === 'function') {
-      try { window.renderTasbih(); } catch (_) {}
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+      window.Capacitor.Plugins.App.removeAllListeners && window.Capacitor.Plugins.App.removeAllListeners();
+      window.Capacitor.Plugins.App.addListener('backButton', () => {
+        if (typeof window.goBack === 'function') window.goBack();
+      });
     }
-  }
-
-  const prevSwitch = window.switchPage;
-  window.switchPage = function(page) {
-    try {
-      if (typeof prevSwitch === 'function') prevSwitch(page);
-    } catch (_) {}
-    showPageSafe(page);
-  };
-
-  function dismissSplashAndEnter(e) {
-    if (e) e.preventDefault();
-    document.querySelectorAll('[id*="splash"],[class*="splash"],[id*="cover"],[class*="intro"]').forEach(el => {
-      const txt = (el.textContent || '');
-      if (el.id && /splash|cover|intro/i.test(el.id) || txt.includes('ابدأ')) {
-        if (!el.closest('.page') && el.id !== 'tasbih-page') {
-          el.style.display = 'none';
-          el.style.pointerEvents = 'none';
-        }
-      }
-    });
-    const firstPage = detectPages().find(p => !/splash|cover|intro/i.test(p.id));
-    showPageSafe(firstPage ? firstPage.id : null);
-  }
-
-  function bindEntry() {
-    document.querySelectorAll('button,a,div,span').forEach(el => {
-      const t = (el.textContent || '').trim();
-      if ((t === 'ابدأ' || t === 'ابدأ الآن') && el.children.length <= 1 && !el.dataset.repairBound) {
-        el.dataset.repairBound = '1';
-        el.style.pointerEvents = 'auto';
-        el.style.cursor = 'pointer';
-        el.addEventListener('click', dismissSplashAndEnter);
-      }
-    });
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    bindEntry();
-    const nav = document.querySelector('.bottom-nav, #bottom-nav, [class*="bottom-nav"]');
-    if (nav) nav.style.display = 'flex';
+    ensureBottomNav();
+    wireBackButton();
   });
-  setTimeout(bindEntry, 400);
+  setTimeout(() => {
+    ensureBottomNav();
+    wireBackButton();
+  }, 400);
 })();
 </script>
-<!-- REPAIR_UI_END -->
+<!-- NATIVE_NAV_FIX_END -->
 
 </body>
 </html>
