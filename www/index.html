@@ -571,6 +571,7 @@
 <!-- NATIVE_NAV_FIX_END -->
 
 
+
 <!-- FIX_SECTIONS_START -->
 <style>
   #z-viewer-overlay {
@@ -602,19 +603,53 @@
     line-height: 2.1;
     white-space: pre-line;
   }
+  /* تثبيت أزرار الخط وإخفاء أي بطاقة فارغة أسفلها */
+  .font-controls:empty,
+  .font-box:empty,
+  [class*="font"] > div:empty {
+    display: none !important;
+  }
+  .menu-card:empty,
+  .card:empty {
+    display: none !important;
+  }
+  #home-page, .home-page, .main-content {
+    transform: none !important;
+    animation: none !important;
+  }
 </style>
 
 <script>
 (function() {
   let viewMode = 'home';
 
+  // تعريض contentData / APP_DATA على window إن وُجدت بـ const/let
+  try {
+    if (typeof contentData !== 'undefined' && !window.contentData) window.contentData = contentData;
+    if (typeof APP_DATA !== 'undefined' && !window.APP_DATA) window.APP_DATA = APP_DATA;
+  } catch (_) {}
+
+  function normalizeList(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw;
+    if (typeof raw === 'object') return Object.values(raw);
+    return [];
+  }
+
   function getData() {
-    const src = (typeof contentData !== 'undefined' && contentData) ||
-                (typeof APP_DATA !== 'undefined' && APP_DATA) || {};
-    return {
-      ziyarat: Array.isArray(src.ziyarat) ? src.ziyarat : [],
-      duas: Array.isArray(src.duas) ? src.duas : []
-    };
+    const candidates = [
+      window.contentData,
+      window.APP_DATA,
+      window.data,
+      window.ziyaratData
+    ].filter(Boolean);
+
+    for (const src of candidates) {
+      const z = normalizeList(src.ziyarat || src.Ziyarat || src.visits);
+      const d = normalizeList(src.duas || src.dua || src.Duas || src.supplications);
+      if (z.length || d.length) return { ziyarat: z, duas: d };
+    }
+    return { ziyarat: [], duas: [] };
   }
 
   function ensureOverlay() {
@@ -652,8 +687,20 @@
     });
   }
 
+  function cleanEmptyCards() {
+    document.querySelectorAll('.menu-card, .card, [class*="box"]').forEach(el => {
+      if (el.closest('#z-bottom-nav') || el.closest('#tasbih-page') || el.id === 'z-viewer-overlay') return;
+      const txt = (el.textContent || '').replace(/s+/g, '').trim();
+      const hasMedia = el.querySelector('img, svg, button, input');
+      if (!txt && !hasMedia && el.offsetHeight > 20) {
+        el.style.display = 'none';
+      }
+    });
+  }
+
   window.zShowHome = function() {
     hideSplash();
+    cleanEmptyCards();
     viewMode = 'home';
     const ov = document.getElementById('z-viewer-overlay');
     if (ov) ov.style.display = 'none';
@@ -683,22 +730,29 @@
     listEl.style.display = 'block';
     listEl.innerHTML = '';
 
-    items.forEach((item, i) => {
-      const card = document.createElement('div');
-      card.className = 'z-card-item';
-      card.innerHTML =
-        '<div class="z-card-title">' + (i + 1) + '. ' + (item.title || 'بدون عنوان') + '</div>' +
-        (item.subtitle || item.sub ? '<div class="z-card-sub">' + (item.subtitle || item.sub) + '</div>' : '');
-      card.onclick = () => {
-        viewMode = 'reader';
-        listEl.style.display = 'none';
-        readerEl.style.display = 'block';
-        readerEl.innerHTML =
-          '<div style="font-size:19px;font-weight:800;color:#34d399;margin-bottom:10px;">' + (item.title || '') + '</div>' +
-          (item.text || item.content || 'النص غير متوفر');
-      };
-      listEl.appendChild(card);
-    });
+    if (!items.length) {
+      listEl.innerHTML = '<div class="z-card-item"><div class="z-card-title">تعذّر قراءة البيانات من data.js</div><div class="z-card-sub">تأكد من تحميل www/data.js قبل index.html</div></div>';
+    } else {
+      items.forEach((item, i) => {
+        const card = document.createElement('div');
+        card.className = 'z-card-item';
+        const title = item.title || item.name || ('عنصر ' + (i + 1));
+        const sub = item.subtitle || item.sub || item.occasion || '';
+        card.innerHTML =
+          '<div class="z-card-title">' + (i + 1) + '. ' + title + '</div>' +
+          (sub ? '<div class="z-card-sub">' + sub + '</div>' : '');
+        card.onclick = () => {
+          viewMode = 'reader';
+          listEl.style.display = 'none';
+          readerEl.style.display = 'block';
+          const bodyText = item.text || item.content || item.arabic || 'النص غير متوفر';
+          readerEl.innerHTML =
+            '<div style="font-size:19px;font-weight:800;color:#34d399;margin-bottom:10px;">' + title + '</div>' +
+            bodyText;
+        };
+        listEl.appendChild(card);
+      });
+    }
 
     document.querySelectorAll('.page,[id$="-page"]').forEach(p => { p.style.display = 'none'; });
     ov.style.display = 'block';
@@ -739,6 +793,7 @@
   };
 
   function bindAllClicks() {
+    cleanEmptyCards();
     document.querySelectorAll('.menu-card, [onclick*="openCategory"], [onclick*="switchPage"]').forEach(el => {
       if (el.dataset.zFixed) return;
       el.dataset.zFixed = '1';
