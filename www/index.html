@@ -847,103 +847,118 @@
 
 <!-- FIX_CARD_DARK_START -->
 <style>
-  /* الوضع الليلي والنهاري بتبديل حقيقي */
-  html.z-dark, body.z-dark,
-  html.dark-mode, body.dark-mode,
-  html.dark, body.dark,
-  body.night-mode {
+  /* إخفاء أي بطاقة/شريط فارغ بالأسفل */
+  .z-kill-bar {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    max-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  /* تبديل حقيقي بين الليلي والنهاري عبر data-z-theme */
+  html[data-z-theme="dark"] body,
+  body[data-z-theme="dark"] {
     background-color: #0b110f !important;
     color: #e8f2ed !important;
   }
-  body.z-dark .menu-card, body.z-dark .card,
-  body.z-dark #z-viewer-overlay, body.z-dark .z-card-item, body.z-dark .z-reader-box,
-  body.z-dark #tasbih-page > div,
-  body.dark-mode .menu-card, body.dark-mode .card,
-  body.dark-mode #z-viewer-overlay, body.dark-mode .z-card-item, body.dark-mode .z-reader-box {
+  body[data-z-theme="dark"] .menu-card,
+  body[data-z-theme="dark"] .card,
+  body[data-z-theme="dark"] #z-viewer-overlay,
+  body[data-z-theme="dark"] .z-card-item,
+  body[data-z-theme="dark"] .z-reader-box,
+  body[data-z-theme="dark"] #tasbih-page > div {
     background-color: #141d1a !important;
     color: #e8f2ed !important;
     border-color: #273832 !important;
   }
-  body.z-dark #z-bottom-nav, body.dark-mode #z-bottom-nav {
+  body[data-z-theme="dark"] #z-bottom-nav {
     background: #0c1210 !important;
     border-top-color: #23332d !important;
   }
-  body.z-dark .menu-card *, body.z-dark .card *,
-  body.dark-mode .menu-card *, body.dark-mode .card * {
-    color: #e8f2ed;
+  body[data-z-theme="dark"] .menu-card *,
+  body[data-z-theme="dark"] .card * {
+    color: #e8f2ed !important;
   }
 
-  /* إخفاء أزرار تكبير/تصغير الخط والبطاقة الفارغة في القائمة */
-  .z-hide-font-ui,
-  .z-hidden-empty-card {
-    display: none !important;
-    height: 0 !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    overflow: hidden !important;
+  /* إجبار الوضع النهاري عند اختيار light وإلغاء أي كلاس داكن قديم */
+  html[data-z-theme="light"] body,
+  body[data-z-theme="light"] {
+    background-color: #f4f6f5 !important;
+    color: #14201b !important;
+  }
+  body[data-z-theme="light"] #z-viewer-overlay,
+  body[data-z-theme="light"] .z-card-item,
+  body[data-z-theme="light"] .z-reader-box {
+    background-color: #ffffff !important;
+    color: #14201b !important;
+    border-color: #d7e0dc !important;
+  }
+  body[data-z-theme="light"] #z-bottom-nav {
+    background: #101815 !important;
+    color: #e8f2ed !important;
   }
 </style>
 
 <script>
 (function() {
-  const DARK_KEY = 'ziyarat_dark_mode_v1';
+  const THEME_KEY = 'ziyarat_theme_mode_v2';
 
-  function hideFontUiInHome() {
-    document.querySelectorAll('button').forEach(btn => {
-      const t = (btn.textContent || '').trim();
-      if (!t.includes('تكبير الخط') && !t.includes('تصغير الخط')) return;
-      const container = btn.closest('.font-controls, .font-box, .menu-card, .card') || btn.parentElement;
-      if (container && container.id !== 'home-page') {
-        const next = container.nextElementSibling;
-        if (next && !next.id.startsWith('z-') && next.id !== 'z-bottom-nav') {
-          const txt = (next.innerText || '').replace(/[+-A-Za-zs]/g, '').trim();
-          const hasInteractive = next.querySelector('button, a, input, select, textarea, img, svg');
-          if (!txt && !hasInteractive) next.classList.add('z-hidden-empty-card');
-        }
-        container.classList.add('z-hide-font-ui');
-      } else {
-        btn.classList.add('z-hide-font-ui');
+  function hideEmptyBars() {
+    const candidates = document.querySelectorAll(
+      '#home-page > div, .home-page > div, .menu-card, .card, .font-controls, .font-box, [class*="font"]'
+    );
+    candidates.forEach(el => {
+      if (!el || el.id === 'z-bottom-nav' || el.id === 'z-viewer-overlay' || el.closest('#z-bottom-nav') || el.closest('#tasbih-page')) return;
+      const text = (el.innerText || '').replace(/[s‏‎]/g, '');
+      const hasContent = el.querySelector('h1,h2,h3,h4,p,a,button,input,select,textarea,img,svg');
+      const rect = el.getBoundingClientRect ? el.getBoundingClientRect() : { height: 0 };
+      if (!text && (!hasContent || (rect.height > 0 && rect.height <= 90 && !el.querySelector('button')))) {
+        el.classList.add('z-kill-bar');
+      }
+      if (text === 'تكبيرالخط+Aتصغيرالخط-A' || (text.includes('تكبيرالخط') && text.includes('تصغيرالخط'))) {
+        el.classList.add('z-kill-bar');
       }
     });
   }
 
-  function isDarkActive() {
-    return document.body.classList.contains('z-dark') ||
-           document.body.classList.contains('dark-mode') ||
-           document.body.classList.contains('dark') ||
-           document.body.classList.contains('night-mode');
-  }
-
-  function applyTheme(dark) {
-    const cls = ['z-dark', 'dark-mode', 'dark', 'night-mode'];
-    cls.forEach(c => {
-      document.documentElement.classList.toggle(c, dark);
-      document.body.classList.toggle(c, dark);
+  function setThemeMode(mode) {
+    const isDark = mode === 'dark';
+    const val = isDark ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-z-theme', val);
+    document.body.setAttribute('data-z-theme', val);
+    ['dark-mode', 'dark', 'night-mode', 'z-dark'].forEach(c => {
+      document.documentElement.classList.toggle(c, isDark);
+      document.body.classList.toggle(c, isDark);
     });
-    document.body.dataset.theme = dark ? 'dark' : 'light';
-    try { localStorage.setItem(DARK_KEY, dark ? '1' : '0'); } catch (_) {}
+    try { localStorage.setItem(THEME_KEY, val); } catch (_) {}
   }
 
   window.toggleDarkMode = function() {
-    applyTheme(!isDarkActive());
+    const cur = document.body.getAttribute('data-z-theme') === 'dark';
+    setThemeMode(cur ? 'light' : 'dark');
   };
 
-  function bindMoonToggle() {
-    const moonBtn =
-      document.querySelector('[onclick*="toggleDarkMode"]') ||
-      document.querySelector('#dark-btn, #theme-btn, .theme-btn') ||
-      Array.from(document.querySelectorAll('header button, .app-header button, .top-bar button')).find(b =>
-        (b.textContent || '').includes('🌙') || (b.textContent || '').includes('☾') || (b.getAttribute('title') || '').includes('ليلي')
-      );
-    if (!moonBtn) return;
-    moonBtn.removeAttribute('onclick');
-    moonBtn.style.pointerEvents = 'auto';
-    moonBtn.style.cursor = 'pointer';
-    if (!moonBtn.dataset.zMoonFixed) {
-      moonBtn.dataset.zMoonFixed = '1';
-      moonBtn.addEventListener('click', function(e) {
+  function hookMoonButton() {
+    const btns = Array.from(document.querySelectorAll('header button, .app-header button, .top-bar button, #dark-btn, #theme-btn, .theme-btn'));
+    const moon = btns.find(b => {
+      const htmlStr = b.innerHTML || '';
+      const txt = (b.textContent || '').trim();
+      const title = b.getAttribute('title') || '';
+      return htmlStr.includes('9789') || txt.includes('🌙') || txt.includes('☾') || title.includes('ليلي') || b.id === 'dark-btn';
+    }) || document.querySelector('header button:last-child, .app-header button:last-child');
+    if (!moon) return;
+    moon.removeAttribute('onclick');
+    moon.style.pointerEvents = 'auto';
+    moon.style.cursor = 'pointer';
+    if (!moon.dataset.zThemeHooked) {
+      moon.dataset.zThemeHooked = '1';
+      moon.addEventListener('click', function(e) {
         e.preventDefault();
         e.stopPropagation();
         e.stopImmediatePropagation();
@@ -952,19 +967,20 @@
     }
   }
 
-  function runFix() {
-    hideFontUiInHome();
-    bindMoonToggle();
+  function boot() {
+    hideEmptyBars();
+    hookMoonButton();
   }
 
   document.addEventListener('DOMContentLoaded', function() {
-    let savedDark = false;
-    try { savedDark = localStorage.getItem(DARK_KEY) === '1'; } catch (_) {}
-    applyTheme(savedDark);
-    runFix();
+    let saved = 'light';
+    try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (_) {}
+    setThemeMode(saved === 'dark' ? 'dark' : 'light');
+    boot();
   });
-  setTimeout(runFix, 300);
-  setTimeout(runFix, 900);
+  setTimeout(boot, 250);
+  setTimeout(boot, 800);
+  setTimeout(hideEmptyBars, 1600);
 })();
 </script>
 <!-- FIX_CARD_DARK_END -->
