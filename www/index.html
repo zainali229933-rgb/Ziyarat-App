@@ -393,6 +393,7 @@
 
 
 
+
 <!-- NATIVE_NAV_FIX_START -->
 <style>
   #back-btn {
@@ -406,11 +407,14 @@
     height: 62px;
     background: #101815;
     border-top: 1px solid #263630;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: space-around;
-    z-index: 9998;
+    z-index: 900;
     padding-bottom: env(safe-area-inset-bottom);
+  }
+  body.app-entered #z-bottom-nav {
+    display: flex !important;
   }
   #z-bottom-nav button {
     flex: 1;
@@ -431,11 +435,60 @@
     color: #34d399;
     background: rgba(52, 211, 153, 0.08);
   }
-  body { padding-bottom: 74px !important; }
+  body.app-entered { padding-bottom: 74px !important; }
 </style>
 
 <script>
 (function() {
+  function findSplashElements() {
+    const selectors = [
+      '#splash', '#splash-screen', '#splashScreen', '#start-screen',
+      '#cover', '#cover-screen', '#welcome-screen', '#intro-screen',
+      '.splash', '.splash-screen', '.start-screen', '.cover-screen'
+    ];
+    const set = new Set();
+    selectors.forEach(sel => {
+      document.querySelectorAll(sel).forEach(el => set.add(el));
+    });
+    document.querySelectorAll('div,section').forEach(el => {
+      if (el.id === 'tasbih-page' || el.id === 'z-bottom-nav' || el.closest('#z-bottom-nav')) return;
+      const st = getComputedStyle(el);
+      const isOverlay = (st.position === 'fixed' || st.position === 'absolute') &&
+        parseFloat(st.zIndex || 0) >= 50 &&
+        (el.textContent || '').includes('ابدأ');
+      if (isOverlay) set.add(el);
+    });
+    return Array.from(set);
+  }
+
+  function hideSplashNow() {
+    document.body.classList.add('app-entered');
+    findSplashElements().forEach(el => {
+      el.classList.add('hidden', 'hide', 'done');
+      el.style.setProperty('display', 'none', 'important');
+      el.style.setProperty('pointer-events', 'none', 'important');
+      el.style.opacity = '0';
+    });
+    if (typeof window.switchPage === 'function') {
+      try { window.switchPage('home-page'); } catch (_) {}
+    }
+    setNavActive('home');
+  }
+
+  const origEnterApp = window.enterApp;
+  window.enterApp = function(...args) {
+    try {
+      if (typeof origEnterApp === 'function') origEnterApp.apply(this, args);
+    } catch (_) {}
+    hideSplashNow();
+  };
+
+  function setNavActive(key) {
+    document.querySelectorAll('#z-bottom-nav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === key);
+    });
+  }
+
   function ensureBottomNav() {
     if (document.getElementById('z-bottom-nav')) return;
     const nav = document.createElement('nav');
@@ -447,19 +500,22 @@
       '<button type="button" data-nav="tasbih">📿<span>المسبحة</span></button>';
 
     nav.querySelector('[data-nav="home"]').onclick = () => {
+      hideSplashNow();
       if (typeof window.switchPage === 'function') window.switchPage('home-page');
-      else if (typeof window.goBack === 'function') window.goBack();
       setNavActive('home');
     };
     nav.querySelector('[data-nav="ziyarat"]').onclick = () => {
+      hideSplashNow();
       if (typeof window.openCategory === 'function') window.openCategory('ziyarat');
       setNavActive('ziyarat');
     };
     nav.querySelector('[data-nav="duas"]').onclick = () => {
+      hideSplashNow();
       if (typeof window.openCategory === 'function') window.openCategory('dua');
       setNavActive('duas');
     };
     nav.querySelector('[data-nav="tasbih"]').onclick = () => {
+      hideSplashNow();
       if (typeof window.switchPage === 'function') window.switchPage('tasbih-page');
       if (typeof window.renderTasbih === 'function') window.renderTasbih();
       setNavActive('tasbih');
@@ -467,37 +523,49 @@
     document.body.appendChild(nav);
   }
 
-  function setNavActive(key) {
-    document.querySelectorAll('#z-bottom-nav button').forEach(b => {
-      b.classList.toggle('active', b.dataset.nav === key);
+  function bindStartButtons() {
+    document.querySelectorAll('.start-btn, button, a, div').forEach(el => {
+      if (el.closest('#z-bottom-nav')) return;
+      const isStart = el.classList.contains('start-btn') ||
+        (el.children.length === 0 && (el.textContent || '').trim() === 'ابدأ');
+      if (isStart && !el.dataset.splashBound) {
+        el.dataset.splashBound = '1';
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          window.enterApp();
+        }, true);
+      }
     });
   }
 
   function wireBackButton() {
     const backBtn = document.getElementById('back-btn');
     if (backBtn && typeof window.goBack === 'function') {
-      backBtn.style.visibility = 'visible';
       backBtn.onclick = (e) => {
         e.preventDefault();
         window.goBack();
       };
     }
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
-      window.Capacitor.Plugins.App.removeAllListeners && window.Capacitor.Plugins.App.removeAllListeners();
-      window.Capacitor.Plugins.App.addListener('backButton', () => {
-        if (typeof window.goBack === 'function') window.goBack();
-      });
+      const appPlugin = window.Capacitor.Plugins.App;
+      if (!window.__ziyaratBackHooked && appPlugin.addListener) {
+        window.__ziyaratBackHooked = true;
+        appPlugin.addListener('backButton', () => {
+          if (typeof window.goBack === 'function') window.goBack();
+        });
+      }
     }
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  function init() {
     ensureBottomNav();
+    bindStartButtons();
     wireBackButton();
-  });
-  setTimeout(() => {
-    ensureBottomNav();
-    wireBackButton();
-  }, 400);
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+  window.addEventListener('load', init);
+  setTimeout(init, 300);
 })();
 </script>
 <!-- NATIVE_NAV_FIX_END -->
