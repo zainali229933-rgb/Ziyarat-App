@@ -149,6 +149,7 @@
     </style>
 </head>
 <body>
+<script src="data.js"></script>
     <div id="splash-screen">
         <button class="start-btn" onclick="enterApp()">ابدأ</button>
     </div>
@@ -572,6 +573,7 @@
 
 
 
+
 <!-- FIX_SECTIONS_START -->
 <style>
   #z-viewer-overlay {
@@ -603,19 +605,11 @@
     line-height: 2.1;
     white-space: pre-line;
   }
-  /* تثبيت أزرار الخط وإخفاء أي بطاقة فارغة أسفلها */
-  .font-controls:empty,
-  .font-box:empty,
-  [class*="font"] > div:empty {
-    display: none !important;
-  }
-  .menu-card:empty,
-  .card:empty {
-    display: none !important;
-  }
-  #home-page, .home-page, .main-content {
-    transform: none !important;
-    animation: none !important;
+  /* إخفاء أي كرت أبيض فارغ أسفل أزرار الخط */
+  #home-page .menu-card:last-child,
+  #home-page .card:last-child,
+  .home-page .menu-card:last-child {
+    min-height: 0 !important;
   }
 </style>
 
@@ -623,33 +617,44 @@
 (function() {
   let viewMode = 'home';
 
-  // تعريض contentData / APP_DATA على window إن وُجدت بـ const/let
-  try {
-    if (typeof contentData !== 'undefined' && !window.contentData) window.contentData = contentData;
-    if (typeof APP_DATA !== 'undefined' && !window.APP_DATA) window.APP_DATA = APP_DATA;
-  } catch (_) {}
-
-  function normalizeList(raw) {
-    if (!raw) return [];
-    if (Array.isArray(raw)) return raw;
-    if (typeof raw === 'object') return Object.values(raw);
-    return [];
+  function extractArrays(obj) {
+    if (!obj || typeof obj !== 'object') return { ziyarat: [], duas: [] };
+    const zKeys = ['ziyarat', 'Ziyarat', 'visits', 'ziyaratList'];
+    const dKeys = ['duas', 'dua', 'Duas', 'supplications', 'duaList'];
+    let z = [], d = [];
+    for (const k of zKeys) {
+      if (Array.isArray(obj[k]) && obj[k].length) { z = obj[k]; break; }
+    }
+    for (const k of dKeys) {
+      if (Array.isArray(obj[k]) && obj[k].length) { d = obj[k]; break; }
+    }
+    return { ziyarat: z, duas: d };
   }
 
-  function getData() {
-    const candidates = [
-      window.contentData,
-      window.APP_DATA,
-      window.data,
-      window.ziyaratData
-    ].filter(Boolean);
-
-    for (const src of candidates) {
-      const z = normalizeList(src.ziyarat || src.Ziyarat || src.visits);
-      const d = normalizeList(src.duas || src.dua || src.Duas || src.supplications);
-      if (z.length || d.length) return { ziyarat: z, duas: d };
+  function loadDataSync() {
+    const globals = [window.contentData, window.APP_DATA, window.data, window.ziyaratData];
+    for (const g of globals) {
+      const res = extractArrays(g);
+      if (res.ziyarat.length || res.duas.length) return res;
     }
+    try {
+      if (typeof contentData !== 'undefined') {
+        const res = extractArrays(contentData);
+        if (res.ziyarat.length || res.duas.length) return res;
+      }
+    } catch (_) {}
     return { ziyarat: [], duas: [] };
+  }
+
+  function hideEmptyWhiteCards() {
+    document.querySelectorAll('.menu-card, .card, .section-card').forEach(el => {
+      if (el.closest('#z-bottom-nav') || el.closest('#tasbih-page') || el.id === 'z-viewer-overlay') return;
+      const txt = (el.innerText || '').replace(/s+/g, '').trim();
+      const hasIcon = el.querySelector('img, svg, button, input, h1, h2, h3, h4, p');
+      if (!txt && !hasIcon) {
+        el.style.setProperty('display', 'none', 'important');
+      }
+    });
   }
 
   function ensureOverlay() {
@@ -658,7 +663,7 @@
     ov = document.createElement('div');
     ov.id = 'z-viewer-overlay';
     ov.innerHTML =
-      '<div id="z-ov-header" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">' +
         '<div id="z-ov-title" style="font-size:19px;font-weight:800;color:#34d399;"></div>' +
         '<button id="z-ov-back" type="button" style="background:#1d2b25;color:#fff;border:1px solid #31483e;border-radius:10px;padding:6px 12px;cursor:pointer;">رجوع</button>' +
       '</div>' +
@@ -667,6 +672,12 @@
     document.body.appendChild(ov);
     document.getElementById('z-ov-back').onclick = () => window.zSmartBack();
     return ov;
+  }
+
+  function setNavActive(key) {
+    document.querySelectorAll('#z-bottom-nav button').forEach(b => {
+      b.classList.toggle('active', b.dataset.nav === key);
+    });
   }
 
   function hideSplash() {
@@ -681,26 +692,9 @@
     });
   }
 
-  function setNavActive(key) {
-    document.querySelectorAll('#z-bottom-nav button').forEach(b => {
-      b.classList.toggle('active', b.dataset.nav === key);
-    });
-  }
-
-  function cleanEmptyCards() {
-    document.querySelectorAll('.menu-card, .card, [class*="box"]').forEach(el => {
-      if (el.closest('#z-bottom-nav') || el.closest('#tasbih-page') || el.id === 'z-viewer-overlay') return;
-      const txt = (el.textContent || '').replace(/s+/g, '').trim();
-      const hasMedia = el.querySelector('img, svg, button, input');
-      if (!txt && !hasMedia && el.offsetHeight > 20) {
-        el.style.display = 'none';
-      }
-    });
-  }
-
   window.zShowHome = function() {
     hideSplash();
-    cleanEmptyCards();
+    hideEmptyWhiteCards();
     viewMode = 'home';
     const ov = document.getElementById('z-viewer-overlay');
     if (ov) ov.style.display = 'none';
@@ -716,9 +710,9 @@
   window.zOpenList = function(type) {
     hideSplash();
     viewMode = 'list';
-    const { ziyarat, duas } = getData();
     const isDua = type === 'dua' || type === 'duas';
-    const items = isDua ? duas : ziyarat;
+    const data = loadDataSync();
+    const items = isDua ? data.duas : data.ziyarat;
 
     const ov = ensureOverlay();
     const titleEl = document.getElementById('z-ov-title');
@@ -731,7 +725,7 @@
     listEl.innerHTML = '';
 
     if (!items.length) {
-      listEl.innerHTML = '<div class="z-card-item"><div class="z-card-title">تعذّر قراءة البيانات من data.js</div><div class="z-card-sub">تأكد من تحميل www/data.js قبل index.html</div></div>';
+      listEl.innerHTML = '<div class="z-card-item"><div class="z-card-title">لم يتم العثور على مصفوفة ziyarat/duas داخل data.js</div><div class="z-card-sub">تحقق من سجل Termux في الخطوة 1</div></div>';
     } else {
       items.forEach((item, i) => {
         const card = document.createElement('div');
@@ -792,8 +786,8 @@
     }
   };
 
-  function bindAllClicks() {
-    cleanEmptyCards();
+  function bindAll() {
+    hideEmptyWhiteCards();
     document.querySelectorAll('.menu-card, [onclick*="openCategory"], [onclick*="switchPage"]').forEach(el => {
       if (el.dataset.zFixed) return;
       el.dataset.zFixed = '1';
@@ -834,18 +828,18 @@
   window.enterApp = function(...args) {
     try { if (typeof origEnter === 'function') origEnter.apply(this, args); } catch (_) {}
     window.zShowHome();
-    bindAllClicks();
+    bindAll();
   };
 
   document.addEventListener('DOMContentLoaded', () => {
-    bindAllClicks();
+    bindAll();
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
       try {
         window.Capacitor.Plugins.App.addListener('backButton', () => window.zSmartBack());
       } catch (_) {}
     }
   });
-  setTimeout(bindAllClicks, 400);
+  setTimeout(bindAll, 500);
 })();
 </script>
 <!-- FIX_SECTIONS_END -->
