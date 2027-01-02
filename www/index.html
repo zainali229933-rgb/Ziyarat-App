@@ -985,5 +985,129 @@
 </script>
 <!-- FIX_CARD_DARK_END -->
 
+<!-- FIX_VIDEO_BUGS_START -->
+<style>
+  /* إخفاء شريط تكبير/تصغير الخط من الرئيسية */
+  .z-font-bar-hidden {
+    display: none !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* توحيد الوضع الليلي على القارئ والكروت والصفحات */
+  html[data-z-theme="dark"] #z-viewer-overlay,
+  body[data-z-theme="dark"] #z-viewer-overlay,
+  body.dark-mode #z-viewer-overlay {
+    background: #0b110f !important;
+    color: #e8f2ed !important;
+  }
+  html[data-z-theme="dark"] .z-card-item,
+  body[data-z-theme="dark"] .z-card-item,
+  body.dark-mode .z-card-item {
+    background: #15201c !important;
+    background-color: #15201c !important;
+    border-color: #293d35 !important;
+    color: #eef6f2 !important;
+    opacity: 1 !important;
+  }
+  html[data-z-theme="dark"] .z-card-item *,
+  body[data-z-theme="dark"] .z-card-item * {
+    color: #eef6f2 !important;
+  }
+  html[data-z-theme="dark"] .z-reader-box,
+  body[data-z-theme="dark"] .z-reader-box,
+  body.dark-mode .z-reader-box,
+  html[data-z-theme="dark"] #z-ov-reader,
+  body[data-z-theme="dark"] #z-ov-reader {
+    background: #121b18 !important;
+    background-color: #121b18 !important;
+    border-color: #293d35 !important;
+    color: #f1f7f4 !important;
+    opacity: 1 !important;
+  }
+  html[data-z-theme="dark"] .z-reader-box *,
+  body[data-z-theme="dark"] .z-reader-box * {
+    color: #f1f7f4 !important;
+  }
+
+  /* الوضع النهاري */
+  html[data-z-theme="light"] .z-reader-box,
+  body[data-z-theme="light"] .z-reader-box {
+    background: #ffffff !important;
+    color: #14201b !important;
+  }
+</style>
+
+<script>
+(function() {
+  const KEY = 'ziyarat_theme_mode_v2';
+
+  function hideFontBar() {
+    document.querySelectorAll('button').forEach(btn => {
+      const t = (btn.textContent || '');
+      if (t.includes('تكبير الخط') || t.includes('تصغير الخط')) {
+        const wrap = btn.closest('.menu-card, .card, .font-controls, .font-box, div');
+        if (wrap && wrap.id !== 'home-page' && wrap.id !== 'z-viewer-overlay') {
+          wrap.classList.add('z-font-bar-hidden');
+        } else {
+          btn.classList.add('z-font-bar-hidden');
+        }
+      }
+    });
+  }
+
+  function applyTheme(isDark) {
+    const val = isDark ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-z-theme', val);
+    document.body.setAttribute('data-z-theme', val);
+    ['dark-mode', 'dark', 'night-mode', 'z-dark'].forEach(c => {
+      document.documentElement.classList.toggle(c, isDark);
+      document.body.classList.toggle(c, isDark);
+    });
+    try { localStorage.setItem(KEY, val); } catch (_) {}
+  }
+
+  window.toggleDarkMode = function() {
+    const curDark = document.body.getAttribute('data-z-theme') === 'dark';
+    applyTheme(!curDark);
+  };
+
+  function bindMoon() {
+    const candidates = Array.from(document.querySelectorAll('header button, .app-header button, .top-bar button, #dark-btn, #theme-btn'));
+    const moon = candidates.find(b => b.id !== 'back-btn' && b.id !== 'z-header-back' && (
+      (b.innerHTML || '').includes('9789') ||
+      (b.textContent || '').includes('🌙') ||
+      (b.textContent || '').includes('☾') ||
+      (b.getAttribute('title') || '').includes('ليلي')
+    ));
+    if (!moon || moon.dataset.zMoonV3) return;
+    moon.dataset.zMoonV3 = '1';
+    moon.removeAttribute('onclick');
+    moon.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.toggleDarkMode();
+    }, true);
+  }
+
+  function sync() {
+    hideFontBar();
+    bindMoon();
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    let saved = 'light';
+    try { saved = localStorage.getItem(KEY) || 'light'; } catch (_) {}
+    applyTheme(saved === 'dark');
+    sync();
+  });
+  setTimeout(sync, 300);
+  setTimeout(sync, 1000);
+})();
+</script>
+<!-- FIX_VIDEO_BUGS_END -->
 </body>
 </html>
